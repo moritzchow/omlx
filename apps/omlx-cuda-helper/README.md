@@ -53,6 +53,8 @@ The amd64 image runs on GPUs from the Ampere generation on (RTX 30, 40 and 50, R
 
 To build the image yourself, run `docker buildx build --platform linux/amd64 -t omlx-cuda-helper .` in this folder (about an hour on 6 cores; MLX is built from source). Build the arm64 image on an arm64 machine, such as a Mac with Apple silicon or the DGX Spark itself: under emulation it takes many hours.
 
+On the `feat/inkling2-small-oqh` branch of `moritzchow/omlx`, GitHub Actions builds and publishes the ARM64 image as `ghcr.io/moritzchow/omlx-cuda-helper:inkling2-oqh2` when helper files change. The GHCR package may be private; the GB10 must be authorized to pull it or the package must be made public.
+
 ## Requirements
 
 - One or two NVIDIA GPUs. Tested on 2x RTX A6000 (48 GB each), Ubuntu 26.04, driver 595.

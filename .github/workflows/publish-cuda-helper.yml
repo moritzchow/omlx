@@ -1,0 +1,37 @@
+name: Publish CUDA helper image
+
+on:
+  push:
+    branches:
+      - feat/inkling2-small-oqh
+    paths:
+      - apps/omlx-cuda-helper/**
+      - .github/workflows/publish-cuda-helper.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-arm64:
+    if: github.repository == 'moritzchow/omlx' && github.ref == 'refs/heads/feat/inkling2-small-oqh'
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and publish ARM64 image
+        working-directory: apps/omlx-cuda-helper
+        run: |
+          docker buildx version
+          docker buildx build \
+            --platform linux/arm64 \
+            --label org.opencontainers.image.source=https://github.com/moritzchow/omlx \
+            --tag ghcr.io/moritzchow/omlx-cuda-helper:inkling2-oqh2 \
+            --tag "ghcr.io/moritzchow/omlx-cuda-helper:sha-${GITHUB_SHA}" \
+            --push .
